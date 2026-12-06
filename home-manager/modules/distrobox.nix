@@ -27,12 +27,12 @@
     systemd.user.services."distrobox-${name}" = {
       Unit = {
         Description = "Distrobox ${name}";
-        After = ["podman.socket"];
+        After = ["podman.socket" "graphical-session.target"];
         Wants = ["podman.socket"];
       };
 
       Install = {
-        WantedBy = ["default.target"];
+        WantedBy = ["graphical-session.target"];
       };
 
       Service = {

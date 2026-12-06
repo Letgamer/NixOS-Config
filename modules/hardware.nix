@@ -6,6 +6,7 @@
         "usbhid"
         "xhci_pci"
       ];
+      # Wait for the amdgpu KMS to load before starting the console
       systemd.services.systemd-vconsole-setup = {
         after = ["systemd-modules-load.service"];
         wants = ["systemd-modules-load.service"];
@@ -22,10 +23,10 @@
 
     kernelParams = [
       "mitigations=off"
-      # Disable for the bootup animation to be displayed correctly
-      "video=HDMI-A-1:d"
       # Skip early simpledrm/efifb; wait for amdgpu KMS
       "initcall_blacklist=sysfb_init"
+      # Do not draw a cursor on TTY
+      "vt.global_cursor_default=0"
     ];
   };
 

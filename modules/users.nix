@@ -4,6 +4,8 @@
     isNormalUser = true;
     # Needed for Podman
     autoSubUidGidRange = true;
+    # Speedup boot by starting user services before login
+    linger = true;
     extraGroups = [
       "wheel"
       "video"
@@ -25,6 +27,6 @@
   };
 
   users.mutableUsers = false;
-  users.manageLingering = false;
+  #users.manageLingering = false;
   users.users.root.initialPassword = "test";
 }

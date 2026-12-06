@@ -3,15 +3,12 @@
   pkgs,
   lib,
   ...
-}:
-let
+}: let
   c = config.lib.stylix.colors;
   hex = color: "0xFF${color}";
   wallpaper = ./wallpapers/wallpaper.jpg;
-in
-{
+in {
   home.packages = [
-    pkgs.impala
     pkgs.wl-clipboard
     pkgs.rose-pine-hyprcursor
   ];
@@ -19,16 +16,18 @@ in
   # Needed for Hyprpicker and hyprpolkitagent, TODO: upstream to stylix
   # https://wiki.hypr.land/Hypr-Ecosystem/hyprtoolkit/
   # https://wiki.hypr.land/Hypr-Ecosystem/hyprlauncher/
-  # TODO: https://github.com/nix-community/home-manager/pull/9737/changes
-  xdg.configFile."hypr/hyprtoolkit.conf".text = ''
-    background = ${hex c.base00}
-    base = ${hex c.base01}
-    alternate_base = ${hex c.base02}
-    text = ${hex c.base05}
-    bright_text = ${hex c.base06}
-    accent = ${hex c.base0D}
-    accent_secondary = ${hex c.base0E}
-  '';
+  programs.hyprtoolkit = {
+    enable = true;
+    settings = {
+      background = "${hex c.base00}";
+      base = "${hex c.base01}";
+      alternate_base = "${hex c.base02}";
+      text = "${hex c.base05}";
+      bright_text = "${hex c.base06}";
+      accent = "${hex c.base0D}";
+      accent_secondary = "${hex c.base0E}";
+    };
+  };
 
   xdg.configFile."uwsm/env".text = ''
     export NIXPKGS_ALLOW_UNFREE=1
@@ -40,13 +39,12 @@ in
 
   # https://wiki.nixos.org/wiki/Secret_Service
   # Activate dssd: https://github.com/ylxdzsw/dssd
-  systemd.user.packages = [ pkgs.dssd ];
+  systemd.user.packages = [pkgs.dssd];
   # Manually bridge the DBus service because upstream put it in system-services
-  xdg.dataFile."dbus-1/services/org.freedesktop.secrets.service".source =
-    "${pkgs.dssd}/share/dbus-1/system-services/org.freedesktop.secrets.service";
+  xdg.dataFile."dbus-1/services/org.freedesktop.secrets.service".source = "${pkgs.dssd}/share/dbus-1/system-services/org.freedesktop.secrets.service";
   # dbus.packages = [pkgs.dssd];
 
-  #programs.impala.enable = true;
+  programs.impala.enable = true;
 
   services.hyprpaper = {
     enable = true;
@@ -125,8 +123,8 @@ in
   systemd.user.timers.eye-break = {
     Unit = {
       Description = "Run eye-break notification every 20 minutes";
-      PartOf = [ "graphical-session.target" ];
-      After = [ "graphical-session.target" ];
+      PartOf = ["graphical-session.target"];
+      After = ["graphical-session.target"];
     };
     Timer = {
       OnActiveSec = "20m";
@@ -134,7 +132,7 @@ in
       AccuracySec = "1s";
     };
     Install = {
-      WantedBy = [ "graphical-session.target" ];
+      WantedBy = ["graphical-session.target"];
     };
   };
 

@@ -6,18 +6,11 @@
       "flakes"
       "nix-command"
     ];
-    extra-substituters = [
-      "https://cache.nixos.org/"
-      "https://nix-community.cachix.org/"
-    ];
-    extra-trusted-public-keys = [
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-    ];
   };
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
+    nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
     preservation.url = "github:nix-community/preservation";
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     disko = {
@@ -25,7 +18,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-index-database = {
@@ -33,7 +26,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     stylix = {
-      url = "github:nix-community/stylix/release-26.05";
+      url = "github:nix-community/stylix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     firefox-addons = {
@@ -59,72 +52,69 @@
     };
   };
 
-  outputs =
-    {
-      self,
-      nixpkgs,
-      home-manager,
-      ...
-    }@inputs:
-    let
-      inherit (self) outputs;
-      lib = nixpkgs.lib // home-manager.lib;
-      system = "x86_64-linux";
-      username = "user";
-      hostname = "desktop";
-      pkgs = nixpkgs.legacyPackages.${system};
-    in
-    {
-      nixosConfigurations = {
-        ${hostname} = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = {
-            inherit
-              inputs
-              outputs
-              lib
-              username
-              hostname
-              ;
-          };
-          modules = [
-            ./hosts/${hostname}
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.backupFileExtension = "backup";
-              home-manager.extraSpecialArgs = {
-                inherit
-                  username
-                  hostname
-                  inputs
-                  outputs
-                  ;
-              };
-              home-manager.users.${username} = {
-                imports = [
-                  ./home-manager/hosts
-                ];
-              };
-            }
-          ];
+  outputs = {
+    self,
+    nixpkgs,
+    home-manager,
+    ...
+  } @ inputs: let
+    inherit (self) outputs;
+    lib = nixpkgs.lib // home-manager.lib;
+    system = "x86_64-linux";
+    username = "user";
+    hostname = "desktop";
+    pkgs = nixpkgs.legacyPackages.${system};
+  in {
+    nixosConfigurations = {
+      ${hostname} = nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = {
+          inherit
+            inputs
+            outputs
+            lib
+            username
+            hostname
+            ;
         };
+        modules = [
+          ./hosts/${hostname}
+          home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "backup";
+            home-manager.extraSpecialArgs = {
+              inherit
+                username
+                hostname
+                inputs
+                outputs
+                ;
+            };
+            home-manager.users.${username} = {
+              imports = [
+                ./home-manager/hosts
+              ];
+            };
+          }
+        ];
       };
-
-      # Packages available via `nix build .#<name>`
-      packages.${system} = import ./pkgs pkgs;
-
-      # Code formatter used with `nix fmt`
-      formatter.${system} = pkgs.alejandra;
-
-      # Custom overlays
-      overlays = import ./overlays { inherit inputs; };
-
-      # Exported NixOS modules
-      nixosModules = import ./modules;
-
-      # Exported Home Manager modules
-      homeManagerModules = import ./home-manager/modules;
     };
+
+    # Packages available via `nix build .#<name>`
+    packages.${system} = import ./pkgs pkgs;
+
+    # Code formatter used with `nix fmt`
+    formatter.${system} = pkgs.alejandra;
+
+    # Custom overlays
+    overlays = import ./overlays {inherit inputs;};
+
+    # Exported NixOS modules
+    nixosModules = import ./modules;
+
+    # Exported Home Manager modules
+    homeManagerModules = import ./home-manager/modules;
+  };
 }

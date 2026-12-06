@@ -87,15 +87,15 @@ in {
       burpsuitece = "burpsuite --product-mode=community";
 
       # Python
-      pysh = ''() { nix-shell -p "python3.withPackages (p: with p; [ $* ])"; } $@'';
-      venv = "() { if [ ! -d .venv ]; then uv venv .venv; fi; source .venv/bin/activate; };";
+      pysh = ''() { local IFS=','; uv run --with "$*" python; }'';
+      venv = "() { if [ ! -d .venv ]; then uv venv; fi; source .venv/bin/activate; };";
     };
     shellGlobalAliases = {
-      python = "python3";
+      python = "uv run python";
       copy = "wl-copy -n";
       pasta = "wl-paste -n";
-      urlencode = "python3 -c 'import urllib.parse, sys; print(urllib.parse.quote(sys.stdin.read().strip()))'";
-      urldecode = "python3 -c 'import urllib.parse, sys; print(urllib.parse.unquote(sys.stdin.read().strip()))'";
+      urlencode = "uv run python3 -c 'import urllib.parse, sys; print(urllib.parse.quote(sys.stdin.read().strip()))'";
+      urldecode = "uv run python3 -c 'import urllib.parse, sys; print(urllib.parse.unquote(sys.stdin.read().strip()))'";
     };
   };
 
@@ -162,6 +162,21 @@ in {
         Music = " ";
         Pictures = " ";
       };
+    };
+  };
+
+  programs.uv = {
+    enable = true;
+
+    python = {
+      versions = ["3.15" "3.14" "3.13" "3.12"];
+      default = ["3.15"];
+      prune = true;
+    };
+
+    tool = {
+      packages = ["ruff" "pre-commit"];
+      prune = true;
     };
   };
 

@@ -1,4 +1,8 @@
 {
+  pkgs,
+  lib,
+  ...
+}: {
   boot = {
     loader = {
       systemd-boot = {
@@ -13,11 +17,23 @@
 
     # Silent boot
     consoleLogLevel = 0;
-    initrd.verbose = false;
   };
 
   # Enable the systemd job boot animation
   services.bootvine.enable = true;
+  # Enable kmscon for a better design
+  services.kmscon = {
+    enable = true;
+    config = {
+      hwaccel = true;
+      libseat = true;
+      font-name = lib.mkForce "JetBrainsMono Nerd Font Mono";
+      font-size = lib.mkForce 28;
+      xkb-layout = "de";
+      screen = "[HDMI-A-1]disabled";
+      mode = "[DP-3]2560x1440";
+    };
+  };
 
   # Modernize the boot process
   system.nixos-init.enable = true;

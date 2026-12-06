@@ -4,14 +4,9 @@
   ...
 }: let
   bottleName = "default";
-  # This currently only works after the first run of bottles, which creates the necessary directories and downloads some files.
-  # https://github.com/bottlesdevs/Bottles/issues/4539
+
   script = pkgs.writeShellScript "bottles-init" ''
     set -euo pipefail
-
-    if [ ! -d "$HOME/.local/share/bottles" ]; then
-      exit 0
-    fi
 
     if ! ${lib.getExe' pkgs.bottles "bottles-cli"} --json list bottles | ${lib.getExe pkgs.jq} -e 'has("${bottleName}")' >/dev/null; then
       echo "Creating bottle ${bottleName}"

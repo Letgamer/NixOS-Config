@@ -38,7 +38,8 @@
       experimental-features = [
         "auto-allocate-uids"
         "cgroups"
-        "nix-command flakes"
+        "nix-command"
+        "flakes"
       ];
       # Opinionated: disable global registry
       flake-registry = "";
@@ -139,4 +140,12 @@
   services.speechd.enable = false;
   fonts.enableGhostscriptFonts = false;
   fonts.enableDefaultPackages = false;
+
+  # Reduce /run/wrappers
+  security.run0.enable = true;
+  security.run0.enableSudoAlias = true;
+  security.run0.persistentAuth.enable = true;
+  security.sudo.enable = false;
+  security.account-utils.enable = true;
+  security.polkit.enablePkexecWrapper = false;
 }

@@ -12,7 +12,7 @@
     settings = [
       {
         layer = "top";
-        height = 0;
+        #height = 0;
 
         modules-left = ["hyprland/workspaces"];
         modules-center = ["hyprland/window"];
@@ -22,8 +22,6 @@
           "bluetooth"
           "network"
           "custom/vpn-ip"
-          "power-profiles-daemon"
-          "battery"
           "clock"
           "custom/power"
         ];
@@ -69,15 +67,6 @@
           on-click-right = "ghostty +new-window --confirm-close-surface=false --title=com.wiremix.wiremix -e wiremix --tab output";
         };
 
-        power-profiles-daemon = {
-          format-icons = {
-            default = "";
-            performance = "";
-            balanced = " ";
-            power-saver = " ";
-          };
-        };
-
         bluetooth = {
           format = "";
           format-off = "󰂲";
@@ -101,17 +90,6 @@
           on-click = "nmcli device status | grep -E 'tun|vpn' | awk '{print $1}' | xargs -I {} nmcli -t -f IP4.ADDRESS device show {} | cut -d: -f2 | cut -d/ -f1 | wl-copy -n";
           format-disconnected = "";
           format-disabled = "";
-        };
-
-        battery = {
-          format = "{capacity}% {icon}";
-          format-icons = [" " " " " " " " " "];
-          states = {
-            warning = 30;
-            critical = 15;
-          };
-          format-charging = "{capacity}% 󰂄";
-          format-alt = "{time} {icon}";
         };
 
         clock = {
@@ -153,7 +131,6 @@
       }
 
       #network,
-      #power-profiles-daemon,
       #bluetooth {
         font-size: 18px;
       }
@@ -163,23 +140,6 @@
         background: none;
         border: none;
         box-shadow: none;
-      }
-
-      /* Battery visual settings */
-      #battery.full{
-        color: @base0B;
-      }
-      #battery.charging {
-        border-color: @base0B;
-      }
-      #battery.warning:not(.charging) {
-        color: @base09;
-      }
-      #battery.critical:not(.charging) .text {
-        color: @base08;
-      }
-      #battery.critical:not(.charging) {
-        border-color: @base08;
       }
 
       /* Workspace visual settings */

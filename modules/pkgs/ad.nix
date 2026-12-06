@@ -1,6 +1,6 @@
 {pkgs, ...}: {
   # TODO: linWinPwn
-  environment.systemPackages = with pkgs.unstable; [
+  environment.systemPackages = with pkgs; [
     adenum
     adidnsdump
     autobloody
