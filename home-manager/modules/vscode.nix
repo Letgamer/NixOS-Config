@@ -40,6 +40,7 @@ in {
           jnoortheen.nix-ide # advanced Nix IDE features (linting, completion)
 
           # --- Code editing / navigation ---
+          editorconfig.editorconfig # custom code formatting rules
           christian-kohler.path-intellisense # auto-complete file paths
           formulahendry.auto-rename-tag # auto-rename paired HTML/XML tags
           mechatroner.rainbow-csv # colorize CSV columns

@@ -105,7 +105,7 @@ in
 
         install -Dm644 ${finalAttrs.src.name} "$out/share/${finalAttrs.src.name}"
 
-        makeShellWrapper ${lib.getExe jre} "$out/bin/burpsuite" \
+        makeBinaryWrapper ${lib.getExe jre} "$out/bin/burpsuite" \
           --add-flags "${lib.concatStringsSep " " javaArgs}" \
           --add-flags "-jar $out/share/${finalAttrs.src.name}" \
           --add-flags "--suppress-jre-check --disable-check-for-updates-dialog --disable-auto-update" \

@@ -1,4 +1,57 @@
-{pkgs, ...}: {
+{ pkgs, lib, ... }:
+let
+  # https://github.com/emersion/mako/wiki/Volume-change-notification
+  osd = pkgs.writeShellApplication {
+    name = "osd";
+    runtimeInputs = [
+      pkgs.wireplumber
+      pkgs.brightnessctl
+      pkgs.libnotify
+      pkgs.gawk
+    ];
+    text = ''
+      mode="$1"  # "volume" or "brightness"
+
+      case "$mode" in
+        volume)
+          volume_info=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+          if [[ "$volume_info" == *"[MUTED]" ]]; then
+              text="Muted"
+              value=0
+          else
+              value=$(awk '{print int($2 * 100)}' <<< "$volume_info")
+              text="󰕾  Volume"
+          fi
+          ;;
+        brightness)
+          current=$(brightnessctl g)
+          max=$(brightnessctl m)
+          value=$(( current * 100 / max ))
+          text="  Brightness"
+          ;;
+      esac
+
+      notify-send -t 1000 \
+        -a "osd" \
+        -h string:x-canonical-private-synchronous:"$mode" \
+        -h int:value:"$value" \
+        "$text $value%"
+    '';
+  };
+
+  hypridle-toggle = pkgs.writeShellApplication {
+    name = "hypridle-toggle";
+    runtimeInputs = [ pkgs.systemd ];
+    text = ''
+      if systemctl --user is-active --quiet hypridle.service; then
+        systemctl --user stop hypridle.service
+      else
+        systemctl --user start hypridle.service
+      fi
+    '';
+  };
+in
+{
   wayland.windowManager.hyprland = {
     enable = true;
     # set the Hyprland and XDPH packages to null to use the ones from the NixOS module
@@ -16,12 +69,10 @@
 
       "$mainMod" = "SUPER";
       "$terminal" = "ghostty +new-window";
-      "$fileManager" = "nautilus";
-      "$menu" = "hyprlauncher";
+      "$fileManager" = "${lib.getExe' pkgs.nautilus "nautilus"}";
+      "$menu" = "${lib.getExe pkgs.hyprlauncher}";
 
       env = [
-        # See https://github.com/hyprwm/contrib/issues/142
-        "GRIMBLAST_NO_CURSOR,0"
         "HYPRCURSOR_THEME,rose-pine-hyprcursor"
         "HYPRCURSOR_SIZE,24"
       ];
@@ -114,72 +165,72 @@
       };
 
       bindel = [
-        ", XF86AudioRaiseVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+ --limit 1 && osd volume"
-        ", XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- && osd volume"
-        ", XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && osd volume"
-        ", XF86MonBrightnessUp, exec, brightnessctl s 10%+ && osd brightness"
-        ", XF86MonBrightnessDown, exec, brightnessctl s 10%- && osd brightness"
+        ", XF86AudioRaiseVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+ --limit 1 && ${lib.getExe osd} volume"
+        ", XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- && ${lib.getExe osd} volume"
+        ", XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && ${lib.getExe osd} volume"
+        ", XF86MonBrightnessUp, exec, ${lib.getExe pkgs.brightnessctl} s 10%+ && ${lib.getExe osd} brightness"
+        ", XF86MonBrightnessDown, exec, ${lib.getExe pkgs.brightnessctl} s 10%- && ${lib.getExe osd} brightness"
       ];
 
       bindl = [
-        ", XF86AudioNext, exec, playerctl next"
-        ", XF86AudioPause, exec, playerctl play-pause"
-        ", XF86AudioPlay, exec, playerctl play-pause"
-        ", XF86AudioPrev, exec, playerctl previous"
+        ", XF86AudioNext, exec, ${lib.getExe pkgs.playerctl} next"
+        ", XF86AudioPause, exec, ${lib.getExe pkgs.playerctl} play-pause"
+        ", XF86AudioPlay, exec, ${lib.getExe pkgs.playerctl} play-pause"
+        ", XF86AudioPrev, exec, ${lib.getExe pkgs.playerctl} previous"
       ];
 
-      bind =
-        [
-          "$mainMod, L, exec, loginctl lock-session && ${pkgs.systemd}/bin/systemctl --user stop eye-break.timer"
+      bind = [
+        "$mainMod, L, exec, ${lib.getExe' pkgs.systemd "loginctl"} lock-session && ${lib.getExe' pkgs.systemd "systemctl"} --user stop eye-break.timer"
 
-          "$mainMod, X, exec, $terminal --confirm-close-surface=false --title=com.clipse.clipse -e clipse"
-          "$mainMod, Y, exec, nmcli device status | grep -E 'tun|vpn' | awk '{print $1}' | xargs -I {} nmcli -t -f IP4.ADDRESS device show {} | cut -d: -f2 | cut -d/ -f1 | wl-copy -n"
-          "$mainMod, Q, exec, $terminal"
-          "$mainMod, C, killactive"
-          "$mainMod+ALT, C, forcekillactive"
-          "$mainMod, E, exec, $fileManager"
-          "$mainMod, V, togglefloating"
-          "$mainMod, SPACE, exec, $menu"
-          "$mainMod, P, pseudo"
-          "$mainMod, I, exec, hypridle-toggle"
-          "$mainMod, J, layoutmsg, togglesplit"
-          "$mainMod, F, fullscreen"
-          "$mainMod+SHIFT, C, exec, hyprpicker -a"
+        "$mainMod, X, exec, $terminal --confirm-close-surface=false --title=com.clipse.clipse -e clipse"
+        "$mainMod, Y, exec, nmcli device status | grep -E 'tun|vpn' | awk '{print $1}' | xargs -I {} nmcli -t -f IP4.ADDRESS device show {} | cut -d: -f2 | cut -d/ -f1 | wl-copy -n"
+        "$mainMod, Q, exec, $terminal"
+        "$mainMod, C, killactive"
+        "$mainMod+ALT, C, forcekillactive"
+        "$mainMod, E, exec, $fileManager"
+        "$mainMod, V, togglefloating"
+        "$mainMod, SPACE, exec, $menu"
+        "$mainMod, P, pseudo"
+        "$mainMod, I, exec, ${lib.getExe hypridle-toggle}"
+        "$mainMod, J, layoutmsg, togglesplit"
+        "$mainMod, F, fullscreen"
+        "$mainMod+SHIFT, C, exec, ${lib.getExe pkgs.hyprpicker} -a"
 
-          # Move focus with mainMod + arrow keys
-          "$mainMod, left, movefocus, l"
-          "$mainMod, right, movefocus, r"
-          "$mainMod, up, movefocus, u"
-          "$mainMod, down, movefocus, d"
+        # Move focus with mainMod + arrow keys
+        "$mainMod, left, movefocus, l"
+        "$mainMod, right, movefocus, r"
+        "$mainMod, up, movefocus, u"
+        "$mainMod, down, movefocus, d"
 
-          # Toggle scratchpad
-          "$mainMod, S, togglespecialworkspace, magic"
-          "$mainMod+SHIFT, S, movetoworkspace, special:magic"
+        # Toggle scratchpad
+        "$mainMod, S, togglespecialworkspace, magic"
+        "$mainMod+SHIFT, S, movetoworkspace, special:magic"
 
-          # SCREENSHOT
-          # area
-          ", Print, exec, env HOME=$HOME/Pictures grimblast --notify --freeze copysave area"
-          # current screen
-          "CTRL, Print, exec, env HOME=$HOME/Pictures grimblast --notify --freeze copysave output"
-          # all screens
-          "ALT, Print, exec, env HOME=$HOME/Pictures grimblast --notify --freeze copysave screen"
+        # SCREENSHOT
+        # area
+        ", Print, exec, env HOME=$HOME/Pictures ${lib.getExe pkgs.grimblast} --notify --freeze copysave area"
+        # current screen
+        "CTRL, Print, exec, env HOME=$HOME/Pictures ${lib.getExe pkgs.grimblast} --notify --freeze copysave output"
+        # all screens
+        "ALT, Print, exec, env HOME=$HOME/Pictures ${lib.getExe pkgs.grimblast} --notify --freeze copysave screen"
 
-          # Scroll through existing workspaces with mainMod + scroll
-          "$mainMod, mouse_down, workspace, e+1"
-          "$mainMod, mouse_up, workspace, e-1"
-        ]
-        ++ (builtins.concatLists (
-          builtins.genList (
-            x: let
-              ws = toString (x + 1);
-            in [
-              "$mainMod, ${ws}, workspace, ${ws}"
-              "$mainMod SHIFT, ${ws}, movetoworkspace, ${ws}"
-              "$mainMod CTRL, ${ws}, movetoworkspacesilent, ${ws}"
-            ]
-          )
-          9
-        ));
+        # Scroll through existing workspaces with mainMod + scroll
+        "$mainMod, mouse_down, workspace, e+1"
+        "$mainMod, mouse_up, workspace, e-1"
+      ]
+      ++ (builtins.concatLists (
+        builtins.genList (
+          x:
+          let
+            ws = toString (x + 1);
+          in
+          [
+            "$mainMod, ${ws}, workspace, ${ws}"
+            "$mainMod SHIFT, ${ws}, movetoworkspace, ${ws}"
+            "$mainMod CTRL, ${ws}, movetoworkspacesilent, ${ws}"
+          ]
+        ) 9
+      ));
 
       # Move/resize windows with mainMod + LMB/RMB and dragging
       bindm = [

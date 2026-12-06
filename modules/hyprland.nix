@@ -1,11 +1,11 @@
-{username, ...}: {
+{ username, ... }: {
   programs.hyprland = {
     enable = true;
     withUWSM = true; # recommended for most users
     xwayland.enable = true; # enable x11 legacy support
   };
 
-  security.pam.services.hyprlock = {};
+  security.pam.services.hyprlock = { };
 
   services.udisks2.enable = true;
 
@@ -34,7 +34,7 @@
 
   systemd.services.greetd = {
     # Keep Bootvine on tty12 until all standard system services have finished starting
-    after = ["multi-user.target"];
+    after = [ "multi-user.target" ];
 
     serviceConfig = {
       # Silence any systemd/PAM status messages on tty1
@@ -52,11 +52,14 @@
     description = "Toggle HDMI-A-1 DRM state alongside greetd";
 
     # Tie lifecycle directly to greetd
-    wantedBy = ["greetd.service"];
-    bindsTo = ["greetd.service"];
+    wantedBy = [ "greetd.service" ];
+    bindsTo = [ "greetd.service" ];
 
     # Start right before greetd, which means it stops right AFTER greetd
-    after = ["systemd-user-sessions.service" "getty@tty1.service"];
+    after = [
+      "systemd-user-sessions.service"
+      "getty@tty1.service"
+    ];
 
     # NixOS compiles these into clean store scripts for ExecStart and ExecStop
     script = ''

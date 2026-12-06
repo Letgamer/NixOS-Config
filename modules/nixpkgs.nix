@@ -121,8 +121,8 @@
   };
 
   # For non-NixOs compatability
-  #programs.nix-ld.enable = true;
-  #services.envfs.enable = true;
+  programs.nix-ld.enable = true;
+  services.envfs.enable = true;
   environment.systemPackages = with pkgs; [
     steam-run
     flatpak-builder
