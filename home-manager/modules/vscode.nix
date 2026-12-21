@@ -38,6 +38,7 @@ in {
           mkhl.direnv # integrates direnv with VSCode
           oops418.nix-env-picker # select nix-env / nix-shell for projects
           jnoortheen.nix-ide # advanced Nix IDE features (linting, completion)
+          #datakurre.devenv # devenv support
 
           # --- Code editing / navigation ---
           editorconfig.editorconfig # custom code formatting rules

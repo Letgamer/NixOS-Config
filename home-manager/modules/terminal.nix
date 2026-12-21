@@ -16,7 +16,6 @@ in {
 
   programs.ghostty = {
     enable = true;
-    enableZshIntegration = true;
     systemd.enable = true;
     settings = {
       async-backend = "io_uring";
@@ -99,14 +98,10 @@ in {
     };
   };
 
-  programs.fzf = {
-    enable = true;
-    enableZshIntegration = true;
-  };
+  programs.fzf.enable = true;
 
   programs.starship = {
     enable = true;
-    enableZshIntegration = true;
     settings = {
       format = lib.concatStrings [
         "[░▒▓](${c.base0D})"
@@ -183,33 +178,13 @@ in {
   # Make nix shell and nix develop use Zsh
   programs.nix-your-shell = {
     enable = true;
-    enableZshIntegration = true;
     nix-output-monitor.enable = true;
   };
 
-  programs.nix-index = {
-    enable = true;
-    enableZshIntegration = true;
-  };
-  programs.nix-index-database.comma.enable = true;
-
-  programs.direnv = {
-    enable = true;
-    nix-direnv.enable = true;
-    enableZshIntegration = true;
-  };
+  programs.devenv.enable = true;
 
   # Better ls
-  programs.lsd = {
-    enable = true;
-    enableZshIntegration = true;
-  };
-
-  # Better file navigation
-  programs.zoxide = {
-    enable = true;
-    enableZshIntegration = true;
-  };
+  programs.lsd.enable = true;
 
   # Better cat
   programs.bat = {

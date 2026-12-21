@@ -23,6 +23,8 @@
 
     kernelParams = [
       "mitigations=off"
+      # Disable fbcon completely
+      "drm_client_lib.active="
       # Skip early simpledrm/efifb; wait for amdgpu KMS
       "initcall_blacklist=sysfb_init"
       # Do not draw a cursor on TTY

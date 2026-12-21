@@ -24,7 +24,6 @@
     #outputs.homeManagerModules.bottles
 
     # This uses a database based on unstable, which can mismatch with stable in rare cases
-    inputs.nix-index-database.homeModules.default
     inputs.spicetify-nix.homeManagerModules.spicetify
     inputs.nixcord.homeModules.nixcord
     inputs.burpsuite-nix.homeManagerModules.default

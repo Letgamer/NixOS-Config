@@ -19,13 +19,11 @@
       # Disable if you don't want unfree packages
       allowUnfree = true;
       allowBroken = true;
-      allowInsecurePredicate = x: true;
       allowUnsupportedSystem = true;
       # The following three should not be in here:
       rocmSupport = true;
-      android_sdk.accept_license = true;
       microsoftVisualStudioLicenseAccepted = true;
-      firefox.speechSynthesisSupport = false;
+      warnUndeclaredOptions = true;
     };
     hostPlatform = "x86_64-linux";
   };
