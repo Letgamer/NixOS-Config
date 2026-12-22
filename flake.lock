@@ -128,6 +128,26 @@
         "type": "github"
       }
     },
+    "defused": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797512586,
+        "narHash": "sha256-xQ0+V4/Q4V+0UouMCpxSDWJBPDB1wFUJ+EBkZ9wD9pE=",
+        "owner": "Skyb0rg007",
+        "repo": "defused",
+        "rev": "2d54e68111591ceddb709890dd27d740a9d6dd1e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Skyb0rg007",
+        "repo": "defused",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -489,6 +509,7 @@
       "inputs": {
         "bootvine": "bootvine",
         "burpsuite-nix": "burpsuite-nix",
+        "defused": "defused",
         "disko": "disko",
         "firefox-addons": "firefox-addons",
         "home-manager": "home-manager_2",

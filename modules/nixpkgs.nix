@@ -2,6 +2,7 @@
   lib,
   outputs,
   inputs,
+  config,
   pkgs,
   username,
   ...
@@ -139,11 +140,34 @@
   fonts.enableGhostscriptFonts = false;
   fonts.enableDefaultPackages = false;
 
-  # Reduce /run/wrappers
+  # Disable all SUID Binaries
   security.run0.enable = true;
   security.run0.enableSudoAlias = true;
   security.run0.persistentAuth.enable = true;
   security.sudo.enable = false;
   security.account-utils.enable = true;
   security.polkit.enablePkexecWrapper = false;
+  services.defused = {
+    enable = true;
+    allowOther = true;
+  };
+  # Disable the wrappers!
+  security.enableWrappers = lib.mkForce false;
+
+  # FUSE looks for the binary in this directory
+  systemd.tmpfiles.rules = [
+    "d /run/wrappers 0755 root root -"
+    "d /run/wrappers/bin 0755 root root -"
+    "L+ /run/wrappers/bin/fusermount3 - - - - ${lib.getExe' config.services.defused.package "fusermount3"}"
+  ];
+
+  # Disable SUID
+  systemd.settings.Manager = {
+    NoNewPrivileges = true;
+    DefaultRestrictSUIDSGID = true;
+  };
+  boot.initrd.systemd.settings.Manager = {
+    NoNewPrivileges = true;
+    DefaultRestrictSUIDSGID = true;
+  };
 }

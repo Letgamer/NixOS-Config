@@ -46,6 +46,10 @@
       url = "git+https://codeberg.org/wvhulle/bootvine";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    defused = {
+      url = "github:Skyb0rg007/defused";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {

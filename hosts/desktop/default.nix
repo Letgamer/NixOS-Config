@@ -45,6 +45,7 @@
     inputs.disko.nixosModules.disko
     inputs.multiverse.nixosModules.default
     inputs.bootvine.nixosModules.default
+    inputs.defused.nixosModules.defused
   ];
 
   # This option defines the first version of NixOS you have installed on this particular machine,

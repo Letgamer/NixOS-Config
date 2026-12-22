@@ -55,5 +55,4 @@
   ];
 
   services.usbmuxd.enable = true;
-  programs.fuse.userAllowOther = true;
 }
