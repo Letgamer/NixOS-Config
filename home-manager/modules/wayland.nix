@@ -31,7 +31,6 @@ in {
 
   xdg.configFile."uwsm/env".text = ''
     export NIXPKGS_ALLOW_UNFREE=1
-    export NIXOS_OZONE_WL=1
 
     export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
     export _JAVA_AWT_WM_NONREPARENTING=1
